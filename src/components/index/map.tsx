@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, NativeSyntheticEvent, Pressable, View } from "react-native";
 import { useRouter } from "expo-router";
 import * as MapLib from "@maplibre/maplibre-react-native";
+import { SafeAreaView as NativeSafeAreaView } from "react-native-screens/experimental";
 import type { Coords } from "@/hooks/use-user-location";
 import styleMap from "@/assets/map/style.json";
 import type { StyleSpecification } from "@maplibre/maplibre-react-native";
@@ -10,7 +11,7 @@ import { formatDateRange } from "../date-formatter";
 import { ThemedText } from "../themed-text";
 import { Navigation, X } from "lucide-react-native";
 import { Colors, MarketColors } from "@/constants/theme";
-import { useTabScrollBottomPadding } from "@/components/app-tabs";
+import { usesNativeIosTabs, useTabScrollBottomPadding } from "@/components/app-tabs";
 import { mapUtils } from "@/utils/map-utils";
 import { marketHref } from "@/utils/mercatini";
 
@@ -126,8 +127,9 @@ export default function MapLibre({ location, data, variant = "sagre" }: MapProps
         </View>;
     }
 
-    return (
-        <View className="flex-1 w-full overflow-hidden rounded-3xl" style={{ marginBottom: tabPadding }}>
+    const map = (
+        <View className="flex-1 w-full overflow-hidden rounded-3xl"
+            style={{ marginBottom: usesNativeIosTabs ? 12 : tabPadding }}>
             <MapLib.Map mapStyle={styleMap as unknown as StyleSpecification} attribution={false} logo={false}>
                 <MapLib.Camera
                     ref={cameraRef}
@@ -301,4 +303,9 @@ export default function MapLibre({ location, data, variant = "sagre" }: MapProps
             )}
         </View>
     );
+
+    // Su iOS le tab native regolano gli inset delle liste, la mappa usa la safe area dello schermo.
+    return usesNativeIosTabs ? (
+        <NativeSafeAreaView edges={{ bottom: true }}>{map}</NativeSafeAreaView>
+    ) : map;
 }

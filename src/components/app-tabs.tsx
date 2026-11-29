@@ -31,6 +31,7 @@ const tabs = [
 const iosMajorVersion =
   Platform.OS === 'ios' ? Number.parseInt(String(Platform.Version), 10) : null;
 const usesPreIos26Tabs = iosMajorVersion !== null && iosMajorVersion < 26;
+export const usesNativeIosTabs = iosMajorVersion !== null && !usesPreIos26Tabs;
 const selectedNativeIconColor = Platform.OS === 'android' ? '#fff' : Colors.primary;
 const FLOATING_BAR_HEIGHT = 64;
 const FLOATING_BAR_MIN_OFFSET = 12;
