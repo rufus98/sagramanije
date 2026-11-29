@@ -12,7 +12,7 @@ import { ThemedText } from "../themed-text";
 import { Navigation, X } from "lucide-react-native";
 import { Colors, MarketColors } from "@/constants/theme";
 import { usesNativeIosTabs, useTabScrollBottomPadding } from "@/components/app-tabs";
-import { mapUtils } from "@/utils/map-utils";
+import { hasMapCoordinates, mapUtils, type MapDestination } from "@/utils/map-utils";
 import { marketHref } from "@/utils/mercatini";
 
 const mapIcons = { pin: require("@/assets/map/pin.png") };
@@ -33,6 +33,7 @@ function placeOf(sagra: Sagra) {
 }
 
 type MapProps = { location?: Coords; data: Sagra[]; variant?: "sagre" | "mercatini" };
+type LocatedSagra = Sagra & MapDestination;
 
 export default function MapLibre({ location, data, variant = "sagre" }: MapProps) {
     const router = useRouter();
@@ -41,13 +42,13 @@ export default function MapLibre({ location, data, variant = "sagre" }: MapProps
     const sourceRef = useRef<MapLib.GeoJSONSourceRef>(null);
     const clusterRequest = useRef(0);
     const [selectedId, setSelectedId] = useState<number | null>(null);
-    const [cluster, setCluster] = useState<{ data: Sagra[]; events: Sagra[] } | null>(null);
+    const [cluster, setCluster] = useState<{ data: Sagra[]; events: LocatedSagra[] } | null>(null);
     const isMarketMap = variant === "mercatini";
     const accent = isMarketMap ? MarketColors.berry : Colors.primary;
     const detailsBackground = isMarketMap ? MarketColors.blush : "#fbe7de";
 
     const eventsById = useMemo(() => new Map(data
-        .filter(({ lat, leng }) => Math.abs(lat) <= 90 && Math.abs(leng) <= 180 && (lat !== 0 || leng !== 0))
+        .filter((event): event is LocatedSagra => hasMapCoordinates(event))
         .map(event => [event.id, event])), [data]);
 
     const featureCollection = useMemo<GeoJSON.FeatureCollection>(
@@ -77,7 +78,7 @@ export default function MapLibre({ location, data, variant = "sagre" }: MapProps
         }
     }, [location?.lat, location?.lng]);
 
-    const handleSelect = (sagra: Sagra) => {
+    const handleSelect = (sagra: LocatedSagra) => {
         setCluster(null);
         setSelectedId(sagra.id);
         // centriamo la mappa sulla sagra toccata

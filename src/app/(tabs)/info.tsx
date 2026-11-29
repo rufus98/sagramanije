@@ -10,9 +10,23 @@ import { useState } from 'react';
 import { Linking, Pressable, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+const supportEmail = 'sagramanije@gmail.com';
+
 export default function InfoScreen() {
   const [reportVisible, setReportVisible] = useState(false);
+  const [emailOpenFailed, setEmailOpenFailed] = useState(false);
   const paddingBottom = useTabScrollBottomPadding();
+
+  const openSupportEmail = async () => {
+    const subject = encodeURIComponent('Assistenza Sagramanije');
+
+    try {
+      await Linking.openURL(`mailto:${supportEmail}?subject=${subject}`);
+      setEmailOpenFailed(false);
+    } catch {
+      setEmailOpenFailed(true);
+    }
+  };
 
   return (
     <ThemedView className="flex-1">
@@ -46,13 +60,19 @@ export default function InfoScreen() {
               <ContactRow
                 icon={Mail}
                 label="Email assistenza"
-                value="sagramanije@gmail.com"
-                onPress={() =>
-                  Linking.openURL(
-                    `mailto:sagramanije@gmail.com?subject=${encodeURIComponent('Assistenza Sagramanije')}`
-                  )
-                }
+                value={supportEmail}
+                onPress={openSupportEmail}
               />
+              {emailOpenFailed && (
+                <View className="gap-1 py-4">
+                  <ThemedText type="small" themeColor="textSecondary" accessibilityRole="alert">
+                    Impossibile aprire l’app di posta. Puoi copiare l’indirizzo qui sotto.
+                  </ThemedText>
+                  <ThemedText type="smallBold" selectable>
+                    {supportEmail}
+                  </ThemedText>
+                </View>
+              )}
             </ContactCard>
           </View>
 

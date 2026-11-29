@@ -22,6 +22,13 @@ export const MarketColors = {
   blush: '#ffedeb',
 } as const;
 
+export const EventDetailColors = {
+  sagra: '#ad3a22',
+  mercatino: MarketColors.berry,
+} as const;
+
+export type EventKind = keyof typeof EventDetailColors;
+
 export type ThemeColor = keyof typeof Colors;
 
 export const Fonts = Platform.select({

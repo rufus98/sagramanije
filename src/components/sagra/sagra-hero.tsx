@@ -1,5 +1,5 @@
 import ImagePlaceholder from "@/components/index/image-placeholder";
-import { DETAIL_IMAGE_HEIGHT } from "@/components/index/sagra-card";
+import { DETAIL_IMAGE_HEIGHT, useHeroTransition } from "@/context/shared-transition";
 import { Image } from "expo-image";
 import { Expand } from "lucide-react-native";
 import { useRef, useState } from "react";
@@ -20,25 +20,25 @@ export default function SagraHero({ source, fallbackCover }: { source?: string |
     const [viewerVisible, setViewerVisible] = useState(false)
     const { top, left } = useBackButtonOffset()
 
+    const heroTransition = useHeroTransition()
     const overlayOpacity = useSharedValue(hasInitialSource ? 1 : 0)
     const overlayStyle = useAnimatedStyle(() => ({ opacity: overlayOpacity.value }))
 
     return (
-        <View style={{ height: DETAIL_IMAGE_HEIGHT }}>
-            {/* Livello di base: se la foto manca o non è ancora arrivata, resta visibile */}
-            {fallbackCover ? <Image source={fallbackCover} style={StyleSheet.absoluteFill} contentFit="cover" /> : <ImagePlaceholder />}
-            <Image
-                source={source === failedUrl ? null : source}
-                onError={() => setFailedUrl(source ?? null)}
-                style={StyleSheet.absoluteFill}
-                contentFit="cover"
-                transition={hasInitialSource ? 0 : IMAGE_FADE_DURATION}
-                onLoad={() => { overlayOpacity.value = withTiming(1, { duration: IMAGE_FADE_DURATION }) }}
-            />
-            <Animated.View
-                pointerEvents="none"
-                style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.35)" }, overlayStyle]}
-            />
+        <View onLayout={heroTransition.onLayout} style={{ height: DETAIL_IMAGE_HEIGHT }}>
+            <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, heroTransition.style]}>
+                {/* Livello di base: se la foto manca o non è ancora arrivata, resta visibile */}
+                {fallbackCover ? <Image source={fallbackCover} style={StyleSheet.absoluteFill} contentFit="cover" /> : <ImagePlaceholder />}
+                <Image
+                    source={source === failedUrl ? null : source}
+                    onError={() => setFailedUrl(source ?? null)}
+                    style={StyleSheet.absoluteFill}
+                    contentFit="cover"
+                    transition={hasInitialSource ? 0 : IMAGE_FADE_DURATION}
+                    onLoad={() => { overlayOpacity.value = withTiming(1, { duration: IMAGE_FADE_DURATION }) }}
+                />
+                <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.35)" }, overlayStyle]} />
+            </Animated.View>
             {source && source !== failedUrl && (
                 <>
                     <Pressable

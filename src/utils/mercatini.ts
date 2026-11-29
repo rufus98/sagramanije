@@ -24,7 +24,7 @@ export function isMarket(event: Pick<Sagra, 'tipo' | 'category' | 'nome_sagra'>)
   return marketType.test(event.category.trim()) || marketTitle.test(event.nome_sagra.trim());
 }
 
-export function marketPlace(market: Sagra) {
+export function marketPlace(market: Pick<Sagra, 'indirizzo' | 'citta' | 'provincia'>) {
   const town = [market.citta, market.provincia].filter(Boolean).join(', ');
   return [market.indirizzo, town].filter(Boolean).join(' · ');
 }

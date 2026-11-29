@@ -3,7 +3,9 @@ import { Attivita } from "@/types/attivita";
 import { View } from "react-native";
 import { ThemedText } from "../themed-text";
 
-export default function AttivitaRow({ attivita, showDescription }: { attivita: Attivita, showDescription: boolean }) {
+type Props = { attivita: Attivita; showDescription: boolean; accentColor?: string };
+
+export default function AttivitaRow({ attivita, showDescription, accentColor = Colors.primary }: Props) {
     const { ora_inizio, ora_fine, titolo, descrizione } = attivita;
 
     return (
@@ -12,7 +14,7 @@ export default function AttivitaRow({ attivita, showDescription }: { attivita: A
             <View className="w-16 items-end pt-3">
                 {ora_inizio ? (
                     <>
-                        <ThemedText type="smallBold" themeColor="primary">{ora_inizio}</ThemedText>
+                        <ThemedText type="smallBold" style={{ color: accentColor }}>{ora_inizio}</ThemedText>
                         {ora_fine && (
                             <ThemedText type="smallBold" themeColor="textSecondary">
                                 {ora_fine}

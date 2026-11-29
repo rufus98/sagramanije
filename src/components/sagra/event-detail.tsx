@@ -13,12 +13,13 @@ type EventDetailProps = {
   poster?: string | null;
   fallbackCover?: number;
   actionColor?: string;
-  actions?: { destination: MapDestination; share: EventShare };
+  actions?: { destination?: MapDestination; share: EventShare };
   children: ReactNode;
 };
 
 export default function EventDetail({ poster, fallbackCover, actionColor, actions, children }: EventDetailProps) {
   const insets = useSafeAreaInsets();
+  const destination = actions?.destination;
   return (
     <View className="flex-1">
       <SagraHero source={poster} fallbackCover={fallbackCover} />
@@ -27,12 +28,14 @@ export default function EventDetail({ poster, fallbackCover, actionColor, action
       {actions && (
         <ThemedView className="px-4 pt-4 flex-row gap-3" style={{ paddingBottom: Math.max(insets.bottom, 16) }}>
           <ShareButton {...actions.share} />
-          <TouchableOpacity accessibilityRole="button" onPress={() => mapUtils.openDirections(actions.destination)}
-            style={actionColor ? { backgroundColor: actionColor } : undefined}
-            className={`flex-1 py-4 bg-primary rounded-3xl flex-row gap-3 items-center justify-center ${actionColor ? '' : 'shadow-xl shadow-primary/20'}`}>
-            <MapPin color="#fff" />
-            <ThemedText className="font-bold font-title" style={{ color: '#fff' }}>Come arrivare</ThemedText>
-          </TouchableOpacity>
+          {destination && (
+            <TouchableOpacity accessibilityRole="button" onPress={() => mapUtils.openDirections(destination)}
+              style={actionColor ? { backgroundColor: actionColor } : undefined}
+              className={`flex-1 py-4 bg-primary rounded-3xl flex-row gap-3 items-center justify-center ${actionColor ? '' : 'shadow-xl shadow-primary/20'}`}>
+              <MapPin color="#fff" />
+              <ThemedText className="font-bold font-title" style={{ color: '#fff' }}>Come arrivare</ThemedText>
+            </TouchableOpacity>
+          )}
         </ThemedView>
       )}
     </View>

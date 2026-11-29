@@ -1,40 +1,29 @@
-import EventDetail from "@/components/sagra/event-detail";
-import SagraInfo from "@/components/sagra/sagra-info";
+import EventDetails from "@/components/sagra/event-details";
 import ErrorState from "@/components/ui/error-state";
-import { Colors } from "@/constants/theme";
+import { EventDetailColors } from "@/constants/theme";
 import { sagraService } from "@/services/sagra.service";
+import { isMarket } from "@/utils/mercatini";
 import { useQuery } from "@tanstack/react-query";
 import { useLocalSearchParams } from "expo-router";
-import { ActivityIndicator, ScrollView, View } from "react-native";
+import { ActivityIndicator, View } from "react-native";
 
 export default function SagraPage() {
     const { id, locandina, distanza } = useLocalSearchParams<{ id: string; locandina?: string; distanza?: string }>()
-    const { data, isPending, isError, isFetching, refetch } = useQuery({
+    const { data, isError, isFetching, refetch } = useQuery({
         queryKey: ["sagra", id],
         queryFn: ({ signal }) => sagraService.getById(id, signal),
         retry: false,
     })
 
     return (
-        <EventDetail poster={data?.locandina ?? locandina} actions={data && data.lat ? {
-            destination: data,
-            share: {
-                title: data.nome_sagra,
-                message: `Scopri la sagra "${data.nome_sagra}"!`,
-                url: `https://sagramanije.it/sagra/${data.id}`,
-            },
-        } : undefined}>
-            {isError ?
-                <ErrorState onRetry={() => refetch()} isRetrying={isFetching} />
-            : isPending ?
+        <EventDetails event={data} kind={data && isMarket(data) ? "mercatino" : "sagra"} poster={locandina} distance={distanza}>
+            {isError ? (
+                <ErrorState actionColor={EventDetailColors.sagra} onRetry={() => refetch()} isRetrying={isFetching} />
+            ) : !data ? (
                 <View className="flex-1 items-center justify-center">
-                    <ActivityIndicator color={Colors.primary} />
+                    <ActivityIndicator color={EventDetailColors.sagra} />
                 </View>
-            :
-                <ScrollView contentContainerClassName="px-5">
-                    <SagraInfo sagra={data} distanza={distanza ? Number(distanza) : undefined} />
-                </ScrollView>
-            }
-        </EventDetail>
+            ) : undefined}
+        </EventDetails>
     )
 }
