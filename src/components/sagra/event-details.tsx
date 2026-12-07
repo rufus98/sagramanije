@@ -19,7 +19,7 @@ import { SagraLandscape } from './festa-decorations';
 import SagraMap from './sagra-map';
 
 type DetailEvent = Pick<Sagra,
-  'id' | 'nome_sagra' | 'category' | 'citta' | 'provincia' | 'indirizzo' | 'lat' | 'leng' |
+  'id' | 'nome_sagra' | 'tipo' | 'category' | 'citta' | 'provincia' | 'indirizzo' | 'lat' | 'leng' |
   'data_inizio' | 'data_fine' | 'ora_inizio' | 'descrizione' | 'distanza_km' | 'ha_attivita' | 'locandina'
 >;
 
@@ -66,6 +66,8 @@ function EventDetailsContent({ event, kind, distance }: ContentProps) {
   const town = [event.citta, event.provincia].filter(Boolean).join(', ');
   const street = event.indirizzo?.trim();
   const description = event.descrizione?.trim();
+  const eventType = event.tipo?.trim() || event.category.trim();
+  const descriptionTitle = isMarket ? 'Il mercatino' : /^event[oi]$/i.test(eventType) ? 'L’evento' : 'La sagra';
   const distanceKm = distance ? Number(distance) : event.distanza_km;
   const distanceLabel = distanceKm != null && Number.isFinite(distanceKm) && distanceKm >= 0
     ? formatDistance(distanceKm)
@@ -110,7 +112,7 @@ function EventDetailsContent({ event, kind, distance }: ContentProps) {
 
       {!!description && (
         <>
-          <ThemedText type="subtitle" accessibilityRole="header" className="mt-4">{isMarket ? 'Il mercatino' : 'La sagra'}</ThemedText>
+          <ThemedText type="subtitle" accessibilityRole="header" className="mt-4">{descriptionTitle}</ThemedText>
           <ThemedText type="small" themeColor="textSecondary" className="mt-2">{description}</ThemedText>
         </>
       )}
