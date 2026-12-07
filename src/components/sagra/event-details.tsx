@@ -34,29 +34,34 @@ type Props = {
 
 export default function EventDetails({ event, kind, poster, fallbackCover, distance, children }: Props) {
   const isMarket = kind === 'mercatino';
+  const eventType = event?.tipo?.trim() || event?.category.trim() || '';
+  const descriptionTitle = isMarket ? 'Il mercatino' : /^event[oi]$/i.test(eventType) ? 'L’evento' : 'La sagra';
   const color = EventDetailColors[kind];
   const cover = fallbackCover ?? (isMarket && event ? marketCover(event.id) : undefined);
   const actions = event ? {
     destination: hasMapCoordinates(event) ? event : undefined,
     share: {
       title: event.nome_sagra,
-      message: isMarket
-        ? [event.nome_sagra, marketPlace(event)].filter(Boolean).join('\n')
-        : `Scopri la sagra "${event.nome_sagra}"!`,
+      message: [
+        `Scopri ${descriptionTitle.toLowerCase()} "${event.nome_sagra}"!`,
+        isMarket ? marketPlace(event) : undefined,
+      ].filter(Boolean).join('\n'),
       url: `https://sagramanije.it/sagra/${event.id}`,
     },
   } : undefined;
 
   return (
     <EventDetail poster={event?.locandina ?? poster} fallbackCover={cover} actionColor={color} actions={actions}>
-      {children ?? (event && <EventDetailsContent event={event} kind={kind} distance={distance} />)}
+      {children ?? (event && (
+        <EventDetailsContent event={event} kind={kind} distance={distance} descriptionTitle={descriptionTitle} />
+      ))}
     </EventDetail>
   );
 }
 
-type ContentProps = Pick<Props, 'kind' | 'distance'> & { event: DetailEvent };
+type ContentProps = Pick<Props, 'kind' | 'distance'> & { event: DetailEvent; descriptionTitle: string };
 
-function EventDetailsContent({ event, kind, distance }: ContentProps) {
+function EventDetailsContent({ event, kind, distance, descriptionTitle }: ContentProps) {
   const isMarket = kind === 'mercatino';
   const color = EventDetailColors[kind];
   const mayHaveProgram = event.ha_attivita !== false;
@@ -66,8 +71,6 @@ function EventDetailsContent({ event, kind, distance }: ContentProps) {
   const town = [event.citta, event.provincia].filter(Boolean).join(', ');
   const street = event.indirizzo?.trim();
   const description = event.descrizione?.trim();
-  const eventType = event.tipo?.trim() || event.category.trim();
-  const descriptionTitle = isMarket ? 'Il mercatino' : /^event[oi]$/i.test(eventType) ? 'L’evento' : 'La sagra';
   const distanceKm = distance ? Number(distance) : event.distanza_km;
   const distanceLabel = distanceKm != null && Number.isFinite(distanceKm) && distanceKm >= 0
     ? formatDistance(distanceKm)
