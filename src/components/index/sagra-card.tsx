@@ -5,57 +5,46 @@ import { Sagra } from "@/types/sagra";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { Calendar, MapPin } from "lucide-react-native";
-import { memo, useRef, useState } from "react";
-import { Dimensions, StyleSheet, TouchableOpacity, View } from "react-native";
+import { memo, useState } from "react";
+import { StyleSheet, TouchableOpacity, View } from "react-native";
+import Animated from "react-native-reanimated";
 import { ThemedText } from "../themed-text";
 import Separator from "../ui/separator";
 import ImagePlaceholder from "./image-placeholder";
 import DateFormatter from "../date-formatter";
 
-// Deve combaciare con l'altezza dell'immagine nel dettaglio (sagra/[id].tsx).
-export const DETAIL_IMAGE_HEIGHT = 350;
-
-
 function SagraCard({ sagra }: { sagra: Sagra }) {
     const router = useRouter()
-    const { start } = useSharedTransition()
-    const imageRef = useRef<View>(null)
-    const [imageLoaded, setImageLoaded] = useState(false)
+    const { imageRef, imageStyle, startTransition } = useSharedTransition()
+    const [loadedPoster, setLoadedPoster] = useState<string | null>(null)
+    const poster = sagra.locandina
+    const imageLoaded = !!poster && loadedPoster === poster
 
     const onPress = () => {
-        // Senza foto: niente transizione, navighiamo e basta.
-        if (!sagra.locandina || !imageRef.current) {
+        if (!poster) {
             router.push(`/sagra/${sagra.id}`)
             return
         }
-        // Passiamo la locandina (già in cache) al dettaglio così l'hero
-        // la mostra subito senza aspettare getById: niente "scatto".
-        const href = { pathname: "/sagra/[id]" as const, params: { id: sagra.id, locandina: sagra.locandina, distanza: sagra.distanza_km } }
-        // Misuriamo la foto sullo schermo, poi animiamo la copia flottante
-        // fino alla posizione finale in cima al dettaglio.
-        imageRef.current.measureInWindow((x, y, width, height) => {
-            start(
-                sagra.locandina!,
-                { x, y, width, height },
-                { x: 0, y: 0, width: Dimensions.get("window").width, height: DETAIL_IMAGE_HEIGHT },
-            )
-            router.push(href)
-        })
+
+        startTransition(imageLoaded ? poster : null, () => router.push({
+            pathname: "/sagra/[id]",
+            params: { id: sagra.id, locandina: poster, distanza: sagra.distanza_km },
+        }))
     }
 
     return (
-        <TouchableOpacity onPress={onPress} className="rounded-3xl bg-white overflow-hidden">
+        <TouchableOpacity onPress={onPress} activeOpacity={0.9} className="rounded-3xl bg-white overflow-hidden">
             <View className="h-36">
-                {(!sagra.locandina || !imageLoaded) && <ImagePlaceholder />}
-                {sagra.locandina &&
-                    <View ref={imageRef} collapsable={false} style={StyleSheet.absoluteFill}>
+                {!imageLoaded && <ImagePlaceholder />}
+                {poster &&
+                    <Animated.View ref={imageRef} collapsable={false} style={[StyleSheet.absoluteFill, imageStyle]}>
                         <Image
-                            source={{ uri: sagra.locandina }}
+                            source={poster}
                             style={StyleSheet.absoluteFill}
                             transition={200}
-                            onLoad={() => setImageLoaded(true)}
+                            onDisplay={() => setLoadedPoster(poster)}
                         />
-                    </View>
+                    </Animated.View>
                 }
                 <View className="flex-1 p-5 flex flex-row justify-between items-start">
                     <View className="bg-primary rounded-full py-2 px-3">

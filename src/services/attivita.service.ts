@@ -1,4 +1,3 @@
-import { PROGRAMMA_MOCK } from "@/constants/attivita-mock";
 import { GiornoAttivita, GiornoAttivitaObj } from "@/types/attivita";
 import z from "zod";
 import { apiFetch } from "./api";
@@ -25,7 +24,7 @@ const getAttivitaBySagraId = async (idOrSlug: number | string, signal?: AbortSig
     if(!parsed.success) {
         throw new Error(`Risposta attivita sagra non valida: ${parsed.error.message}`)
     }
-    return parsed.data.giorni
+    return parsed.data.giorni.filter(day => day.attivita.length > 0)
 }
 
 export const attivitaService = {
