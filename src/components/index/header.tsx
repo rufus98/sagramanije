@@ -46,9 +46,9 @@ export default function IndexHeader({permission, location, locationError, reques
                         <ChevronRight color={Colors['primary']} size={16} />
                     </TouchableOpacity>
                 :
-                    <View className='flex flex-row items-start gap-2'>
-                        <MapPin color={Colors['primary']} size={20} />
-                        <ThemedText type="default" themeColor='primary'>
+                    <View className='flex flex-row items-center gap-2'>
+                        <MapPin color={Colors['primary']} size={18} />
+                        <ThemedText type="smallBold" themeColor='primary'>
                             {location
                                 ? `${location.locationInfo?.citta}, ${location.locationInfo?.provincia}`
                                 : "Recupero posizione…"}
