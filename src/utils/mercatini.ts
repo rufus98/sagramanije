@@ -10,9 +10,18 @@ export function getMarketDay(now = new Date()) {
   return italianDay.format(now);
 }
 
+const MARKET_SEASON_START = '11-20';
+const MARKET_SEASON_CLOSING_START = '12-26';
+const MARKET_SEASON_END = '01-11';
+
 export function isMarketSeason(day: string) {
   const monthDay = day.slice(5);
-  return monthDay >= '11-20' || monthDay <= '01-20';
+  return monthDay >= MARKET_SEASON_START || (monthDay >= '01-01' && monthDay <= MARKET_SEASON_END);
+}
+
+export function isMarketSeasonClosing(day: string) {
+  const monthDay = day.slice(5);
+  return monthDay >= MARKET_SEASON_CLOSING_START || (monthDay >= '01-01' && monthDay <= MARKET_SEASON_END);
 }
 
 const marketType = /^mercatin[oi](?: (?:di )?natale| natalizio?)?$/i;

@@ -35,20 +35,43 @@ function WinterStall() {
   );
 }
 
-export default function MarketEmptyState({ onClearSearch }: { onClearSearch?: () => void }) {
+type Props = {
+  onClearSearch?: () => void;
+  onGoToSagre?: () => void;
+};
+
+export default function MarketEmptyState({ onClearSearch, onGoToSagre }: Props) {
+  const title = onClearSearch
+    ? 'Nessun mercatino trovato'
+    : onGoToSagre
+      ? 'Grazie per questi mercatini!'
+      : 'Ancora nessun mercatino';
+
+  const subtitle = onClearSearch
+    ? 'Prova con un altro nome o con un comune vicino.'
+    : onGoToSagre
+      ? 'I mercatini di Natale sono terminati, grazie per averli scoperti con noi. Continua a esplorare le prossime sagre in Abruzzo!'
+      : 'Qui troverai i mercatini di Natale in Abruzzo appena saranno in catalogo.';
+
+  const action = onClearSearch
+    ? { label: 'Mostra tutti i mercatini', onPress: onClearSearch }
+    : onGoToSagre
+      ? { label: 'Vai alle sagre', onPress: onGoToSagre }
+      : null;
+
   return (
     <View className="items-center px-4 py-6">
       <WinterStall />
       <ThemedText type="subtitle" className="mt-3 text-center" style={{ color: MarketColors.pine }}>
-        {onClearSearch ? 'Nessun mercatino trovato' : 'Ancora nessun mercatino'}
+        {title}
       </ThemedText>
       <ThemedText type="small" themeColor="textSecondary" className="mt-2 max-w-72 text-center">
-        {onClearSearch ? 'Prova con un altro nome o con un comune vicino.' : 'Qui troverai i mercatini di Natale in Abruzzo appena saranno in catalogo.'}
+        {subtitle}
       </ThemedText>
-      {onClearSearch && (
-        <Pressable onPress={onClearSearch} accessibilityRole="button" style={{ backgroundColor: MarketColors.berry }}
+      {action && (
+        <Pressable onPress={action.onPress} accessibilityRole="button" style={{ backgroundColor: MarketColors.berry }}
           className="mt-4 rounded-2xl px-5 py-3 active:opacity-75">
-          <ThemedText type="smallBold" style={{ color: '#fff' }}>Mostra tutti i mercatini</ThemedText>
+          <ThemedText type="smallBold" style={{ color: '#fff' }}>{action.label}</ThemedText>
         </Pressable>
       )}
     </View>

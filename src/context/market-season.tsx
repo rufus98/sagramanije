@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 import { AppState } from 'react-native';
-import { getMarketDay, isMarketSeason } from '@/utils/mercatini';
+import { getMarketDay, isMarketSeason, isMarketSeasonClosing } from '@/utils/mercatini';
 
 const MarketDay = createContext('');
 
@@ -17,5 +17,9 @@ export function MarketSeasonProvider({ children }: { children: ReactNode }) {
 
 export function useMarketSeason() {
   const day = useContext(MarketDay);
-  return { day, inSeason: isMarketSeason(day) };
+  return {
+    day,
+    inSeason: isMarketSeason(day),
+    isClosing: isMarketSeasonClosing(day),
+  };
 }
