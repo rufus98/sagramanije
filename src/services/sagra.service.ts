@@ -1,6 +1,7 @@
 import { Sagra } from "@/types/sagra"
 import * as z from "zod"
 import { apiFetch } from "./api"
+import { esploraService } from "./esplora.service"
 
 export function formatDistance(km: number) {
     if(km < 1) {
@@ -88,14 +89,22 @@ const getById = async (idOrSlug: string, signal?: AbortSignal): Promise<Sagra> =
         id = String(resolvedId)
     }
 
-    const response = await apiFetch(`/sagre/${id}`, { signal })
-
-    if (!response.ok) {
-        throw new Error(`Richiesta sagra fallita: ${response.status}`)
+    try {
+        const response = await apiFetch(`/sagre/${id}`, { signal })
+        if (response.ok) {
+            return Sagra.parse(await response.json())
+        }
+        // Le sagre concluse/archiviate possono non essere più su api.sagramanije.it:
+        // proviamo l'endpoint archivio su sagramanije.it prima di segnalare errore.
+        try {
+            return await esploraService.getById(id, signal)
+        } catch {
+            throw new Error(`Richiesta sagra fallita: ${response.status}`)
+        }
+    } catch (error) {
+        if (signal?.aborted) throw error
+        return esploraService.getById(id, signal)
     }
-    const sagra = Sagra.parse(await response.json())
-
-    return sagra
 }
 
 export const sagraService = {

@@ -53,8 +53,23 @@ function decodeEntita(s: string): string {
 
 const testo = z.string().transform(decodeEntita);
 
+export const StatoSagraEsplora = z.enum(["in_corso", "confermata", "conclusa"]);
+export type StatoSagraEsplora = z.infer<typeof StatoSagraEsplora>;
+
+export const EdizioneSagra = z.object({
+    id: z.number(),
+    anno: z.number().nullable(),
+    data_inizio: dataSchema,
+    data_fine: dataSchema,
+    ha_attivita: z.boolean().optional().default(false),
+    stato: StatoSagraEsplora.nullish(),
+});
+export type EdizioneSagra = z.infer<typeof EdizioneSagra>;
+
 export const Sagra = z.object({
     id: z.number(),
+    master_id: z.number().int().positive().nullish(),
+    sagra_master_id: z.number().int().positive().nullish(),
     nome_sagra: testo,
     data_inizio: dataSchema,
     data_fine: dataSchema,
@@ -64,13 +79,25 @@ export const Sagra = z.object({
     provincia: testo.nullable(),
     lat: z.number().nullable(),
     leng: z.number().nullable(),
-    locandina: z.url().nullable(),
-    link_pagina_ufficiale: z.url().nullable(),
+    locandina: z.url().nullable().catch(null),
+    link_pagina_ufficiale: z.url().nullable().catch(null),
     category: testo,
     descrizione: testo.nullable(),
     ora_inizio: z.string().nullable(),
     distanza_km: z.number().nullable().nullish(),
-    ha_attivita: z.boolean().nullable()
-})
+    ha_attivita: z.boolean().nullable().optional().default(null),
+    stato: StatoSagraEsplora.nullish(),
+    edizioni: z.array(EdizioneSagra).nullish(),
+});
 
 export type Sagra = z.infer<typeof Sagra>;
+
+export function getMasterId(sagra: Pick<Sagra, "id" | "master_id" | "sagra_master_id">): number {
+    return sagra.master_id ?? sagra.sagra_master_id ?? sagra.id;
+}
+
+export function isTrueSagra(sagra: Pick<Sagra, "category" | "tipo">): boolean {
+    const tipo = sagra.tipo?.trim().toLowerCase();
+    if (tipo) return tipo === "sagra";
+    return sagra.category.trim().toLowerCase() === "sagra";
+}

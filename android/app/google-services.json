@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "724977487026",
+    "project_id": "sagramanije-b2de9",
+    "storage_bucket": "sagramanije-b2de9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:724977487026:android:9ab79c01aed7f21c144dab",
+        "android_client_info": {
+          "package_name": "it.sagramanije.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCNYYjeQ5nxJbY2BLnaIC1ag1-L2qNp-UU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

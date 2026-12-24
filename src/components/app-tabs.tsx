@@ -18,6 +18,11 @@ const tabs = [
     icon: require('@/assets/images/tabIcons/utensils-crossed.png'),
   },
   {
+    name: 'esplora',
+    label: 'Esplora',
+    icon: require('@/assets/images/tabIcons/compass.png'),
+  },
+  {
     name: 'info',
     label: 'Info',
     icon: require('@/assets/images/tabIcons/info.png'),
@@ -54,9 +59,10 @@ function TabIcon({ color, source }: TabIconProps) {
 
 function PreIos26Tabs() {
   const { inSeason } = useMarketSeason();
-  const tabBarWidth = inSeason ? 300 : 220;
+  const tabBarWidth = inSeason ? 344 : 284;
   const insets = useSafeAreaInsets();
   const { width: screenWidth } = useWindowDimensions();
+  const effectiveWidth = Math.min(tabBarWidth, screenWidth - 24);
 
   return (
     <Tabs
@@ -70,8 +76,8 @@ function PreIos26Tabs() {
           styles.tabBar,
           {
             bottom: Math.max(insets.bottom, FLOATING_BAR_MIN_OFFSET),
-            width: Math.min(tabBarWidth, screenWidth),
-            start: Math.max(0, (screenWidth - tabBarWidth) / 2),
+            width: effectiveWidth,
+            start: Math.max(0, (screenWidth - effectiveWidth) / 2),
           },
         ],
       }}>
